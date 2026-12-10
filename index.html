@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>popsyne</title>
-<meta name="description" content="popsyne is a multidisciplinary artist with interest in creative tools, abandonware, and small games.">
+<meta name="description" content="popsyne makes creative tools, small games and music, and takes things apart to understand how they work.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 /* old disc-browser page: gray ground, serif body, mono labels, blue links; static over thumbnails */
-:root{--bg:#c0c0c0;--ink:#000;--link:#0000ee;--hot:#b00000;--hi:#fff;--lo:#808080;--noise:.85;--n:none}
+:root{--bg:#c0c0c0;--ink:#000;--link:#0000ee;--hot:#b00000;--hi:#fff;--lo:#808080;--noise:.5;--n:none}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 "Times New Roman",Times,serif}
 a{color:var(--link)}a:hover{color:var(--hot)}
@@ -43,11 +45,19 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 </div>
 
 <style>
-#about p{max-width:62ch;margin:0 0 8px}
+.about{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-start}
+.about img{width:168px;height:168px;border:1px solid #000;display:block;flex:none}
+.about div{flex:1 1 300px;min-width:0}
+.about p{max-width:62ch;margin:0 0 8px}
 </style>
 <h2 id="about">About</h2>
-<section aria-labelledby="about">
-  <p>popsyne is a multidisciplinary artist with interest in creative tools, abandonware, and small games. Most of their open source projects are easy to use in a web browser.</p>
+<section class="about" aria-labelledby="about">
+  <img src="logo.jpg" width="168" height="168" alt="popsyne logo: a blue and yellow disc with the name set around it">
+  <div>
+    <p>Hi, my name is popsyne. I make things, take things apart, and try to understand how they work. I'm particularly interested in creative tools, abandonware, small games, and music.</p>
+    <p>I'm fascinated with technology but often troubled by what we do with it. I want to cherish human creativity, curiosity, and making things for reasons other than consumption.</p>
+    <p>This site is a place to share and document my work.</p>
+  </div>
 </section>
 
 <style>
@@ -90,11 +100,11 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
       <span class="art" style="background:radial-gradient(circle at 18% 28%,#ffd36b 0 3px,transparent 4px),radial-gradient(circle at 34% 62%,#7fe0ff 0 2px,transparent 3px),radial-gradient(circle at 52% 40%,#ff7ab8 0 4px,transparent 5px),radial-gradient(circle at 63% 72%,#ffd36b 0 2px,transparent 3px),radial-gradient(circle at 76% 22%,#7fe0ff 0 3px,transparent 4px),radial-gradient(circle at 84% 55%,#ff7ab8 0 2px,transparent 3px),radial-gradient(circle at 44% 84%,#b6ff8a 0 3px,transparent 4px),radial-gradient(circle at 26% 48%,#b6ff8a 0 2px,transparent 3px),radial-gradient(circle at 60% 50%,rgba(127,224,255,.25),transparent 55%),#0b0b16"></span>
       <img src="thumbs/graincloud.jpg" alt="" loading="lazy" onerror="this.remove()">
       <span class="noise" aria-hidden="true"></span><span class="scan" aria-hidden="true"></span>
-      <span class="lbl">graincloud.htm</span>
+      <span class="lbl">graincloud.html</span>
     </a>
     <div class="cap">
       <h3>graincloud</h3>
-      <p>A granular sampler that runs in the browser. Drop in sounds, place grain clouds over them, and play them on a shared tempo grid through delay, chorus and reverb.</p>
+      <p>A granular sampler/mini-DAW that runs in the browser. Drop in or generate sound clips, place granular emitters around, and play them on a shared tempo grid through delay, chorus and reverb.</p>
       <p class="mono meta">HTML · Web Audio · runs in browser</p>
       <p class="links mono"><a href="/graincloud/">[open]</a><a href="https://github.com/popsyne/graincloud">[source]</a></p>
     </div>
@@ -106,11 +116,11 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
       <span class="art" style="inset:18% 12% 38% 12%;width:auto;height:auto;background:#fff;border:3px solid #000;border-radius:50%"></span>
       <img src="thumbs/ballooon-draw.jpg" alt="" loading="lazy" onerror="this.remove()">
       <span class="noise" aria-hidden="true" style="animation-delay:0s,-2.6s"></span><span class="scan" aria-hidden="true"></span>
-      <span class="lbl">ballooon.htm</span>
+      <span class="lbl">ballooon.html</span>
     </a>
     <div class="cap">
       <h3>ballooon</h3>
-      <p>A comic-art instrument. Draw a rough stroke or drop in an image, and it comes back as speech balloons with tails, text, halftones and retro dither palettes. Exports SVG, PNG, GIF and WebM.</p>
+      <p>A comic-art visual instrument. Draw a rough stroke or drop in an image, and it comes back as speech balloons with tails, text, halftones and retro dither palettes. Exports SVG, PNG, GIF and WebM.</p>
       <p class="mono meta">JavaScript · canvas · runs in browser</p>
       <p class="links mono"><a href="/ballooon-draw/">[open]</a><a href="https://github.com/popsyne/ballooon-draw">[source]</a></p>
     </div>
@@ -125,7 +135,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
     </a>
     <div class="cap">
       <h3>foley studio</h3>
-      <p>A local sound-effect and one-shot generator built on Stable Audio Open. Describe a sound, get a clip. Runs entirely on your own machine and saves straight into a folder for your DAW.</p>
+      <p>A local sound-effect and one-shot generator built on Stable Audio Open. Originally made to see how tweaking a matrix of diffusion params can glitch the output. Runs entirely on your own machine and saves straight into a folder for your DAW.</p>
       <p class="mono meta">Python · TypeScript · Windows, NVIDIA GPU</p>
       <p class="links mono"><a href="https://github.com/popsyne/foley-studio">[source]</a></p>
     </div>
@@ -167,7 +177,7 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
   } catch (e) {}
 
   var box = document.getElementById('static');
-  function setStatic(on) { root.style.setProperty('--noise', on ? '.85' : '0'); box.checked = on; }
+  function setStatic(on) { root.style.setProperty('--noise', on ? '.5' : '0'); box.checked = on; }
   var saved = null;
   try { saved = localStorage.getItem('static'); } catch (e) {}
   if (saved === 'off') setStatic(false);
