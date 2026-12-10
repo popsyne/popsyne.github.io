@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>popsyne</title>
+<meta name="description" content="Browser instruments, drawing tools and small games by popsyne.">
+<style>
+/* old disc-browser page: gray ground, serif body, mono labels, blue links; static over thumbnails */
+:root{--bg:#c0c0c0;--ink:#000;--link:#0000ee;--hot:#b00000;--hi:#fff;--lo:#808080;--noise:.85;--n:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 "Times New Roman",Times,serif}
+a{color:var(--link)}a:hover{color:var(--hot)}
+.mono{font-family:"Courier New",Courier,monospace;font-size:12px}
+main{padding:8px 10px 48px;max-width:1500px;margin:0 auto}
+hr{border:0;border-top:1px solid var(--lo);border-bottom:1px solid var(--hi);margin:8px 0}
+h2{margin:26px 0 8px;font:normal 22px "Courier New",Courier,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="top">
+
+<style>
+nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+.jump{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:10px}
+.jump button{font:inherit;background:none;border:0;padding:0;color:var(--link);text-decoration:underline;cursor:pointer;min-height:24px}
+.jump button[aria-pressed="true"]{color:var(--ink);text-decoration:none;font-weight:bold}
+</style>
+<nav>
+  <a href="#top">home</a><span>***</span><a href="#projects">projects</a><span>|</span><a href="#about">about</a><span>|</span><a href="#elsewhere">elsewhere</a>
+</nav>
+<hr>
+<div class="crumb">
+  <span>/</span><a href="#top">popsyne</a><span>/</span><span>projects</span><span>/</span><span>all</span>
+</div>
+<div class="jump mono" role="group" aria-label="Filter projects">
+  <b>Jump To:</b>
+  <button type="button" data-f="all" aria-pressed="true">All</button><span id="c-all"></span><span>|</span>
+  <button type="button" data-f="web" aria-pressed="false">Browser</button><span id="c-web"></span><span>|</span>
+  <button type="button" data-f="desktop" aria-pressed="false">Desktop</button><span id="c-desktop"></span>
+</div>
+
+<style>
+#about p{max-width:62ch;margin:0 0 8px}
+</style>
+<h2 id="about">About</h2>
+<section aria-labelledby="about">
+  <p>popsyne makes browser instruments, drawing tools and small games. Most of them are a single page you can open and play with straight away: no accounts, no installs, nothing sent anywhere.</p>
+  <p>The work leans on sound, old computer graphics and tools that answer back when you poke them. Everything here is open source.</p>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:26px 0 8px}
+.bar h2{margin:0}
+.bar label{display:flex;align-items:center;gap:4px;min-height:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+.tile{background:var(--bg);border:2px outset #e4e4e4;display:flex;flex-direction:column;min-width:0}
+.tile[hidden]{display:none}
+.thumb{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border:1px solid #000;margin:3px;background:#222}
+.art,.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.art{filter:saturate(.55) contrast(1.15);transition:filter .3s}
+.thumb img{filter:saturate(.55) contrast(1.15);transition:filter .3s}
+.noise{position:absolute;inset:-50%;background-image:var(--n);background-size:128px 128px;image-rendering:pixelated;opacity:var(--noise);transition:opacity .35s steps(5);animation:jit .18s steps(3) infinite;z-index:2;pointer-events:none}
+.scan{position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);transition:opacity .35s}
+.lbl{position:absolute;top:2px;left:4px;z-index:3;color:#fff;font-size:14px;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.tile:hover .noise,.tile:focus-within .noise{opacity:0}
+.tile:hover .scan,.tile:focus-within .scan{opacity:.3}
+.tile:hover .art,.tile:hover img,.tile:focus-within .art,.tile:focus-within img{filter:none}
+@keyframes jit{0%{transform:translate(0,0)}33%{transform:translate(-11%,7%)}66%{transform:translate(8%,-12%)}}
+@keyframes tune{0%,60%{opacity:var(--noise)}66%,86%{opacity:0}92%,100%{opacity:var(--noise)}}
+@media (hover:none){.noise{animation:jit .18s steps(3) infinite,tune 8s infinite}}
+.cap{padding:2px 7px 8px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cap h3{margin:0;font-size:18px;font-weight:bold}
+.cap p{margin:0;font-size:15px;line-height:1.3}
+.cap .meta{color:#202020}
+.cap .links{margin-top:auto;padding-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.cap .links a{display:inline-block;min-height:24px}
+</style>
+<div class="bar">
+  <h2 id="projects">Projects <span id="count"></span></h2>
+  <label class="mono"><input type="checkbox" id="static" checked>Static</label>
+  <span class="mono" id="hint">hover to tune in</span>
+</div>
+<ul class="grid">
+
+  <li class="tile" data-kind="web">
+    <a class="thumb" href="/graincloud/" aria-label="Open graincloud">
+      <span class="art" style="background:radial-gradient(circle at 18% 28%,#ffd36b 0 3px,transparent 4px),radial-gradient(circle at 34% 62%,#7fe0ff 0 2px,transparent 3px),radial-gradient(circle at 52% 40%,#ff7ab8 0 4px,transparent 5px),radial-gradient(circle at 63% 72%,#ffd36b 0 2px,transparent 3px),radial-gradient(circle at 76% 22%,#7fe0ff 0 3px,transparent 4px),radial-gradient(circle at 84% 55%,#ff7ab8 0 2px,transparent 3px),radial-gradient(circle at 44% 84%,#b6ff8a 0 3px,transparent 4px),radial-gradient(circle at 26% 48%,#b6ff8a 0 2px,transparent 3px),radial-gradient(circle at 60% 50%,rgba(127,224,255,.25),transparent 55%),#0b0b16"></span>
+      <img src="thumbs/graincloud.jpg" alt="" loading="lazy" onerror="this.remove()">
+      <span class="noise" aria-hidden="true"></span><span class="scan" aria-hidden="true"></span>
+      <span class="lbl">graincloud.htm</span>
+    </a>
+    <div class="cap">
+      <h3>graincloud</h3>
+      <p>A granular sampler that runs in the browser. Drop in sounds, place grain clouds over them, and play them on a shared tempo grid through delay, chorus and reverb.</p>
+      <p class="mono meta">HTML · Web Audio · runs in browser</p>
+      <p class="links mono"><a href="/graincloud/">[open]</a><a href="https://github.com/popsyne/graincloud">[source]</a></p>
+    </div>
+  </li>
+
+  <li class="tile" data-kind="web">
+    <a class="thumb" href="/ballooon-draw/" aria-label="Open ballooon">
+      <span class="art" style="background:radial-gradient(#d9a400 1.6px,transparent 2.2px) 0 0/8px 8px,#ffd84a"></span>
+      <span class="art" style="inset:18% 12% 38% 12%;width:auto;height:auto;background:#fff;border:3px solid #000;border-radius:50%"></span>
+      <img src="thumbs/ballooon-draw.jpg" alt="" loading="lazy" onerror="this.remove()">
+      <span class="noise" aria-hidden="true" style="animation-delay:0s,-2.6s"></span><span class="scan" aria-hidden="true"></span>
+      <span class="lbl">ballooon.htm</span>
+    </a>
+    <div class="cap">
+      <h3>ballooon</h3>
+      <p>A comic-art instrument. Draw a rough stroke or drop in an image, and it comes back as speech balloons with tails, text, halftones and retro dither palettes. Exports SVG, PNG, GIF and WebM.</p>
+      <p class="mono meta">JavaScript · canvas · runs in browser</p>
+      <p class="links mono"><a href="/ballooon-draw/">[open]</a><a href="https://github.com/popsyne/ballooon-draw">[source]</a></p>
+    </div>
+  </li>
+
+  <li class="tile" data-kind="desktop">
+    <a class="thumb" href="https://github.com/popsyne/foley-studio" aria-label="foley studio on GitHub">
+      <span class="art" style="background:repeating-linear-gradient(90deg,#9be37a 0 4px,transparent 4px 9px) center/100% 46% no-repeat,radial-gradient(ellipse at 50% 50%,#16301a,#0d0d0d 70%)"></span>
+      <img src="thumbs/foley-studio.jpg" alt="" loading="lazy" onerror="this.remove()">
+      <span class="noise" aria-hidden="true" style="animation-delay:0s,-5.2s"></span><span class="scan" aria-hidden="true"></span>
+      <span class="lbl">foley_studio.bat</span>
+    </a>
+    <div class="cap">
+      <h3>foley studio</h3>
+      <p>A local sound-effect and one-shot generator built on Stable Audio Open. Describe a sound, get a clip. Runs entirely on your own machine and saves straight into a folder for your DAW.</p>
+      <p class="mono meta">Python · TypeScript · Windows, NVIDIA GPU</p>
+      <p class="links mono"><a href="https://github.com/popsyne/foley-studio">[source]</a></p>
+    </div>
+  </li>
+
+</ul>
+
+<style>
+#elsewhere + ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+#elsewhere + ul a{display:inline-block;min-height:24px}
+footer{display:flex;flex-wrap:wrap;gap:4px 16px}
+</style>
+<h2 id="elsewhere">Elsewhere</h2>
+<ul>
+  <li><a href="https://github.com/popsyne">github</a></li>
+  <li><a href="https://x.com/cebry3d">x</a></li>
+  <li><a href="https://www.youtube.com/@floodphone">youtube</a></li>
+</ul>
+
+<hr style="margin-top:28px">
+<footer class="mono">
+  <span>no tracking · no cookies</span><span>updated 2026-12-09</span>
+</footer>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  // one small tile of TV static, generated once and reused by every thumbnail
+  try {
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var x = c.getContext('2d'), d = x.createImageData(128, 128);
+    for (var i = 0; i < d.data.length; i += 4) {
+      var v = Math.random() < 0.5 ? Math.random() * 70 : 140 + Math.random() * 115;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+    }
+    x.putImageData(d, 0, 0);
+    root.style.setProperty('--n', 'url(' + c.toDataURL() + ')');
+  } catch (e) {}
+
+  var box = document.getElementById('static');
+  function setStatic(on) { root.style.setProperty('--noise', on ? '.85' : '0'); box.checked = on; }
+  var saved = null;
+  try { saved = localStorage.getItem('static'); } catch (e) {}
+  if (saved === 'off') setStatic(false);
+  box.addEventListener('change', function () {
+    setStatic(box.checked);
+    try { localStorage.setItem('static', box.checked ? 'on' : 'off'); } catch (e) {}
+  });
+  if (window.matchMedia && matchMedia('(hover:none)').matches) {
+    document.getElementById('hint').textContent = 'tiles tune in by themselves';
+  }
+
+  var tiles = [].slice.call(document.querySelectorAll('.tile'));
+  var buttons = [].slice.call(document.querySelectorAll('.jump button'));
+  function n(kind) { return tiles.filter(function (t) { return kind === 'all' || t.dataset.kind === kind; }).length; }
+  ['all', 'web', 'desktop'].forEach(function (k) { document.getElementById('c-' + k).textContent = '(' + n(k) + ')'; });
+  function show(kind) {
+    tiles.forEach(function (t) { t.hidden = !(kind === 'all' || t.dataset.kind === kind); });
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === kind)); });
+    document.getElementById('count').textContent = '(' + n(kind) + ')';
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.f); }); });
+  show('all');
+})();
+</script>
+</body>
+</html>
