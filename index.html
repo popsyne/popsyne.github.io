@@ -74,7 +74,6 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .thumb img{filter:saturate(.55) contrast(1.15);transition:filter .3s}
 .noise{position:absolute;inset:-50%;background-image:var(--n);background-size:128px 128px;image-rendering:pixelated;opacity:var(--noise);transition:opacity .35s steps(5);animation:jit .18s steps(3) infinite;z-index:2;pointer-events:none}
 .scan{position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);transition:opacity .35s}
-.lbl{position:absolute;top:2px;left:4px;z-index:3;color:#fff;font-size:14px;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 .tile:hover .noise,.tile:focus-within .noise{opacity:0}
 .tile:hover .scan,.tile:focus-within .scan{opacity:.3}
 .tile:hover .art,.tile:hover img,.tile:focus-within .art,.tile:focus-within img{filter:none}
@@ -89,15 +88,14 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .cap .links a{display:inline-block;min-height:24px}
 </style>
 <style>
-.objs{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;margin:0;list-style:none}
-.obj{flex:none;width:104px;padding:0;border:2px outset #e4e4e4;background:var(--bg);font:inherit;color:inherit;cursor:pointer;text-align:left}
-.obj canvas{display:block;width:96px;height:96px;margin:2px;border:1px solid #000;background:#000;image-rendering:pixelated}
+.objs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+@media (max-width:520px){.objs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+.objs li{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:inherit;min-width:0}
+.obj{padding:0;border:0;background:none;cursor:pointer;display:block;min-width:0}
+.obj canvas{display:block;width:100%;aspect-ratio:1/1}
 .obj:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 </style>
-<div class="bar">
-  <h2 id="objects">Objects <span id="objcount"></span></h2>
-  <span class="mono" id="objhint">hover to turn</span>
-</div>
+<h2 id="objects">Objects <span id="objcount"></span></h2>
 <ul class="objs" id="objs" aria-label="Wireframe models"></ul>
 
 <div class="bar">
@@ -112,7 +110,6 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
       <span class="art" style="background:radial-gradient(circle at 50% 38%,#fff 0 3%,#c8d6ea 9%,#56667e 17%,transparent 18%),linear-gradient(#1d3c86,#7fa9de 55%,#f0c89a 62%,#3a3a44 62%)"></span>
       <img src="thumbs/ce-bry.jpg" alt="" loading="lazy" onerror="this.remove()">
       <span class="noise" aria-hidden="true" style="animation-delay:0s,-1.3s"></span><span class="scan" aria-hidden="true"></span>
-      <span class="lbl">ce-bry.html</span>
     </a>
     <div class="cap">
       <h3>ce-bry 3D</h3>
@@ -127,7 +124,6 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
       <span class="art" style="background:radial-gradient(circle at 18% 28%,#ffd36b 0 3px,transparent 4px),radial-gradient(circle at 34% 62%,#7fe0ff 0 2px,transparent 3px),radial-gradient(circle at 52% 40%,#ff7ab8 0 4px,transparent 5px),radial-gradient(circle at 63% 72%,#ffd36b 0 2px,transparent 3px),radial-gradient(circle at 76% 22%,#7fe0ff 0 3px,transparent 4px),radial-gradient(circle at 84% 55%,#ff7ab8 0 2px,transparent 3px),radial-gradient(circle at 44% 84%,#b6ff8a 0 3px,transparent 4px),radial-gradient(circle at 26% 48%,#b6ff8a 0 2px,transparent 3px),radial-gradient(circle at 60% 50%,rgba(127,224,255,.25),transparent 55%),#0b0b16"></span>
       <img src="thumbs/graincloud.jpg" alt="" loading="lazy" onerror="this.remove()">
       <span class="noise" aria-hidden="true"></span><span class="scan" aria-hidden="true"></span>
-      <span class="lbl">graincloud.html</span>
     </a>
     <div class="cap">
       <h3>graincloud</h3>
@@ -143,7 +139,6 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
       <span class="art" style="inset:18% 12% 38% 12%;width:auto;height:auto;background:#fff;border:3px solid #000;border-radius:50%"></span>
       <img src="thumbs/ballooon-draw.jpg" alt="" loading="lazy" onerror="this.remove()">
       <span class="noise" aria-hidden="true" style="animation-delay:0s,-2.6s"></span><span class="scan" aria-hidden="true"></span>
-      <span class="lbl">ballooon.html</span>
     </a>
     <div class="cap">
       <h3>ballooon</h3>
@@ -158,7 +153,6 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
       <span class="art" style="background:repeating-linear-gradient(90deg,#9be37a 0 4px,transparent 4px 9px) center/100% 46% no-repeat,radial-gradient(ellipse at 50% 50%,#16301a,#0d0d0d 70%)"></span>
       <img src="thumbs/foley-studio.jpg" alt="" loading="lazy" onerror="this.remove()">
       <span class="noise" aria-hidden="true" style="animation-delay:0s,-5.2s"></span><span class="scan" aria-hidden="true"></span>
-      <span class="lbl">foley_studio.bat</span>
     </a>
     <div class="cap">
       <h3>foley studio</h3>
@@ -231,58 +225,52 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 </script>
 <script>
 (function () {
-  // wireframe models: drawn small, then reduced to 1-bit pixels with an ordered dither plus a little noise
+  // wireframe models: plain black lines on the page, turning on hover
   var list = document.getElementById('objs'); if (!list || !window.fetch) return;
-  var S = 96, BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   var touch = window.matchMedia && matchMedia('(hover:none)').matches;
   function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
-  function draw(m, grain) {
+  function draw(m) {
+    var cv = m.cv, dpr = Math.min(2, window.devicePixelRatio || 1), S = Math.round(cv.clientWidth * dpr);
+    if (!S) return;
+    if (cv.width !== S) cv.width = cv.height = S;
     var x = m.ctx, v = m.v, e = m.e, n = v.length / 3, P = m.p;
-    var ca = Math.cos(m.a), sa = Math.sin(m.a), ct = Math.cos(0.38), st = Math.sin(0.38), k = S * 0.49 / 32767;
+    var ca = Math.cos(m.a), sa = Math.sin(m.a), ct = Math.cos(0.38), st = Math.sin(0.38), k = S * 0.47 / 32767;
     for (var i = 0; i < n; i++) {
       var X = v[i*3], Y = v[i*3+1], Z = v[i*3+2];
       var rx = X * ca + Z * sa, rz = -X * sa + Z * ca, ry = Y * ct - rz * st; rz = Y * st + rz * ct;
       var w = 1 + rz / 32767 * 0.22;
       P[i*3] = S / 2 + rx * k * w; P[i*3+1] = S / 2 - ry * k * w; P[i*3+2] = rz;
     }
-    x.clearRect(0, 0, S, S); x.lineWidth = 1; x.strokeStyle = '#fff';
-    for (var b = 0; b < 4; b++) {                 // four depth bands, nearer is stronger
-      x.globalAlpha = 0.16 + b * 0.28; x.beginPath();
+    x.clearRect(0, 0, S, S); x.lineWidth = dpr * 0.9; x.strokeStyle = '#000'; x.lineCap = 'round';
+    for (var b = 0; b < 3; b++) {                 // three depth bands, nearer is darker
+      x.globalAlpha = 0.34 + b * 0.33; x.beginPath();
       for (var j = 0; j < e.length; j += 2) {
         var p = e[j] * 3, q = e[j+1] * 3, z = (P[p+2] + P[q+2]) / 65534;
-        var band = z < -0.3 ? 0 : z < 0 ? 1 : z < 0.3 ? 2 : 3;
+        var band = z < -0.2 ? 0 : z < 0.2 ? 1 : 2;
         if (band === b) { x.moveTo(P[p], P[p+1]); x.lineTo(P[q], P[q+1]); }
       }
       x.stroke();
     }
-    var img = x.getImageData(0, 0, S, S), d = img.data;
-    for (var y = 0; y < S; y++) for (var c = 0; c < S; c++) {
-      var o = (y * S + c) * 4, a = d[o+3] / 255;
-      var t = (BAYER[(y & 3) * 4 + (c & 3)] + 0.5) / 16 + (Math.random() - 0.5) * grain;
-      var on = a * 1.1 > t, speck = !on && Math.random() < grain * 0.012;
-      var g = on ? 232 : speck ? 90 : 0;
-      d[o] = d[o+1] = d[o+2] = g; d[o+3] = on || speck ? 255 : 0;
-    }
-    x.putImageData(img, 0, 0);
   }
   fetch('models.json').then(function (r) { return r.json(); }).then(function (data) {
     document.getElementById('objcount').textContent = '(' + data.length + ')';
-    if (touch) document.getElementById('objhint').textContent = reduce ? 'tap to turn' : 'turning by themselves';
+    var li = null;
     var models = data.map(function (d, i) {
-      var li = document.createElement('li'), btn = document.createElement('button'), cv = document.createElement('canvas');
+      if (i % 2 === 0) { li = document.createElement('li'); list.appendChild(li); }
+      var btn = document.createElement('button'), cv = document.createElement('canvas');
       btn.type = 'button'; btn.className = 'obj'; btn.setAttribute('aria-label', 'Wireframe of ' + d.n);
-      cv.width = cv.height = S;
-      btn.appendChild(cv); li.appendChild(btn); list.appendChild(li);
+      btn.appendChild(cv); li.appendChild(btn);
       var v = new Int16Array(bytes(d.v));
-      var m = { ctx: cv.getContext('2d', { willReadFrequently: true }), v: v, e: new Uint16Array(bytes(d.e)), p: new Float32Array(v.length), a: 0.6 + i * 0.9, on: false, seen: false, el: btn };
-      draw(m, 0.15);
+      var m = { cv: cv, ctx: cv.getContext('2d'), v: v, e: new Uint16Array(bytes(d.e)), p: new Float32Array(v.length), a: 0.6 + i * 0.9, on: false, seen: false, el: btn };
       function set(on) { return function () { m.on = on; kick(); }; }
       btn.addEventListener('mouseenter', set(true)); btn.addEventListener('mouseleave', set(false));
       btn.addEventListener('focus', set(true)); btn.addEventListener('blur', set(false));
       btn.addEventListener('click', function () { if (touch) { m.on = !m.on; kick(); } });
       return m;
     });
+    function all() { models.forEach(draw); }
+    all(); window.addEventListener('resize', all);
     if (touch && !reduce && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) {
         es.forEach(function (en) { models.forEach(function (m) { if (m.el === en.target) m.seen = en.isIntersecting; }); }); kick();
@@ -291,19 +279,15 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
     }
     var running = false, last = 0;
     function frame(t) {
-      var any = false;
-      if (t - last > 32) {
-        var dt = Math.min(0.1, (t - last) / 1000); last = t;
-        models.forEach(function (m) {
-          var spin = m.on ? 1.5 : m.seen ? 0.45 : 0;
-          if (spin) { m.a += dt * spin; draw(m, 0.35); }
-        });
-      }
-      models.forEach(function (m) { if (m.on || m.seen) any = true; });
+      var any = false, dt = Math.min(0.1, (t - last) / 1000); last = t;
+      models.forEach(function (m) {
+        var spin = m.on ? 1.5 : m.seen ? 0.45 : 0;
+        if (spin) { m.a += dt * spin; draw(m); any = true; }
+      });
       if (any) requestAnimationFrame(frame); else running = false;
     }
     function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
-  }).catch(function () { document.getElementById('objects').parentNode.hidden = true; list.hidden = true; });
+  }).catch(function () { document.getElementById('objects').hidden = true; list.hidden = true; });
 })();
 </script>
 </body>
