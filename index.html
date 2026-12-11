@@ -31,7 +31,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .jump button[aria-pressed="true"]{color:var(--ink);text-decoration:none;font-weight:bold}
 </style>
 <nav>
-  <a href="#top">home</a><span>***</span><a href="#projects">projects</a><span>|</span><a href="#about">about</a><span>|</span><a href="#elsewhere">elsewhere</a>
+  <a href="#top">home</a><span>***</span><a href="#objects">objects</a><span>|</span><a href="#projects">projects</a><span>|</span><a href="#about">about</a><span>|</span><a href="#elsewhere">elsewhere</a>
 </nav>
 <hr>
 <div class="crumb">
@@ -88,6 +88,18 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .cap .links{margin-top:auto;padding-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px}
 .cap .links a{display:inline-block;min-height:24px}
 </style>
+<style>
+.objs{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;margin:0;list-style:none}
+.obj{flex:none;width:104px;padding:0;border:2px outset #e4e4e4;background:var(--bg);font:inherit;color:inherit;cursor:pointer;text-align:left}
+.obj canvas{display:block;width:96px;height:96px;margin:2px;border:1px solid #000;background:#000;image-rendering:pixelated}
+.obj:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+</style>
+<div class="bar">
+  <h2 id="objects">Objects <span id="objcount"></span></h2>
+  <span class="mono" id="objhint">hover to turn</span>
+</div>
+<ul class="objs" id="objs" aria-label="Wireframe models"></ul>
+
 <div class="bar">
   <h2 id="projects">Projects <span id="count"></span></h2>
   <label class="mono"><input type="checkbox" id="static" checked>Static</label>
@@ -215,6 +227,83 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
   }
   buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.f); }); });
   show('all');
+})();
+</script>
+<script>
+(function () {
+  // wireframe models: drawn small, then reduced to 1-bit pixels with an ordered dither plus a little noise
+  var list = document.getElementById('objs'); if (!list || !window.fetch) return;
+  var S = 96, BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var touch = window.matchMedia && matchMedia('(hover:none)').matches;
+  function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
+  function draw(m, grain) {
+    var x = m.ctx, v = m.v, e = m.e, n = v.length / 3, P = m.p;
+    var ca = Math.cos(m.a), sa = Math.sin(m.a), ct = Math.cos(0.38), st = Math.sin(0.38), k = S * 0.49 / 32767;
+    for (var i = 0; i < n; i++) {
+      var X = v[i*3], Y = v[i*3+1], Z = v[i*3+2];
+      var rx = X * ca + Z * sa, rz = -X * sa + Z * ca, ry = Y * ct - rz * st; rz = Y * st + rz * ct;
+      var w = 1 + rz / 32767 * 0.22;
+      P[i*3] = S / 2 + rx * k * w; P[i*3+1] = S / 2 - ry * k * w; P[i*3+2] = rz;
+    }
+    x.clearRect(0, 0, S, S); x.lineWidth = 1; x.strokeStyle = '#fff';
+    for (var b = 0; b < 4; b++) {                 // four depth bands, nearer is stronger
+      x.globalAlpha = 0.16 + b * 0.28; x.beginPath();
+      for (var j = 0; j < e.length; j += 2) {
+        var p = e[j] * 3, q = e[j+1] * 3, z = (P[p+2] + P[q+2]) / 65534;
+        var band = z < -0.3 ? 0 : z < 0 ? 1 : z < 0.3 ? 2 : 3;
+        if (band === b) { x.moveTo(P[p], P[p+1]); x.lineTo(P[q], P[q+1]); }
+      }
+      x.stroke();
+    }
+    var img = x.getImageData(0, 0, S, S), d = img.data;
+    for (var y = 0; y < S; y++) for (var c = 0; c < S; c++) {
+      var o = (y * S + c) * 4, a = d[o+3] / 255;
+      var t = (BAYER[(y & 3) * 4 + (c & 3)] + 0.5) / 16 + (Math.random() - 0.5) * grain;
+      var on = a * 1.1 > t, speck = !on && Math.random() < grain * 0.012;
+      var g = on ? 232 : speck ? 90 : 0;
+      d[o] = d[o+1] = d[o+2] = g; d[o+3] = on || speck ? 255 : 0;
+    }
+    x.putImageData(img, 0, 0);
+  }
+  fetch('models.json').then(function (r) { return r.json(); }).then(function (data) {
+    document.getElementById('objcount').textContent = '(' + data.length + ')';
+    if (touch) document.getElementById('objhint').textContent = reduce ? 'tap to turn' : 'turning by themselves';
+    var models = data.map(function (d, i) {
+      var li = document.createElement('li'), btn = document.createElement('button'), cv = document.createElement('canvas');
+      btn.type = 'button'; btn.className = 'obj'; btn.setAttribute('aria-label', 'Wireframe of ' + d.n);
+      cv.width = cv.height = S;
+      btn.appendChild(cv); li.appendChild(btn); list.appendChild(li);
+      var v = new Int16Array(bytes(d.v));
+      var m = { ctx: cv.getContext('2d', { willReadFrequently: true }), v: v, e: new Uint16Array(bytes(d.e)), p: new Float32Array(v.length), a: 0.6 + i * 0.9, on: false, seen: false, el: btn };
+      draw(m, 0.15);
+      function set(on) { return function () { m.on = on; kick(); }; }
+      btn.addEventListener('mouseenter', set(true)); btn.addEventListener('mouseleave', set(false));
+      btn.addEventListener('focus', set(true)); btn.addEventListener('blur', set(false));
+      btn.addEventListener('click', function () { if (touch) { m.on = !m.on; kick(); } });
+      return m;
+    });
+    if (touch && !reduce && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) { models.forEach(function (m) { if (m.el === en.target) m.seen = en.isIntersecting; }); }); kick();
+      });
+      models.forEach(function (m) { io.observe(m.el); });
+    }
+    var running = false, last = 0;
+    function frame(t) {
+      var any = false;
+      if (t - last > 32) {
+        var dt = Math.min(0.1, (t - last) / 1000); last = t;
+        models.forEach(function (m) {
+          var spin = m.on ? 1.5 : m.seen ? 0.45 : 0;
+          if (spin) { m.a += dt * spin; draw(m, 0.35); }
+        });
+      }
+      models.forEach(function (m) { if (m.on || m.seen) any = true; });
+      if (any) requestAnimationFrame(frame); else running = false;
+    }
+    function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  }).catch(function () { document.getElementById('objects').parentNode.hidden = true; list.hidden = true; });
 })();
 </script>
 </body>
