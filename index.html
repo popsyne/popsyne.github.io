@@ -31,7 +31,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .jump button[aria-pressed="true"]{color:var(--ink);text-decoration:none;font-weight:bold}
 </style>
 <nav>
-  <a href="#top">home</a><span>***</span><a href="#objects">objects</a><span>|</span><a href="#projects">projects</a><span>|</span><a href="#about">about</a><span>|</span><a href="#elsewhere">elsewhere</a>
+  <a href="#top">home</a><span>***</span><a href="#objects">objects</a><span>|</span><a href="#projects">projects</a><span>|</span><a href="#blog">blog</a><span>|</span><a href="#about">about</a><span>|</span><a href="#elsewhere">elsewhere</a>
 </nav>
 <hr>
 <div class="crumb">
@@ -169,6 +169,40 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 #elsewhere + ul a{display:inline-block;min-height:24px}
 footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 </style>
+<style>
+.post .cap{padding:6px 9px 9px;gap:6px}
+.post .body p{margin:0 0 10px;font-size:16px;line-height:1.4;max-width:34rem}
+.post .body{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.post .fig{display:block;width:100%;height:auto}
+.post.open .fig{max-width:34rem}
+.post.open{grid-column:1/-1}
+.post.open .body{display:block;overflow:visible}
+.post .more{align-self:flex-start;margin-top:auto;font:12px "Courier New",Courier,monospace;background:var(--bg);color:var(--ink);border:2px outset #e4e4e4;padding:4px 10px;min-height:28px;cursor:pointer}
+.post .more:active{border-style:inset}
+.post .more:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+</style>
+<h2 id="blog">Blog <span id="postcount"></span></h2>
+<ul class="grid" id="posts">
+
+  <li class="tile post" id="software-as-journaling">
+    <div class="cap">
+      <h3>Software as a means of journaling</h3>
+      <p class="mono meta">2026-12-18</p>
+      <img class="fig" src="blog/software-as-journaling.jpg" width="1280" height="892" alt="A tree diagram drawn like a computer science textbook figure. Its boxes hold words: spell, programs, self at the root, branching down to give time away, seek story, lose less desire, and further to float up hills, total free will, without substance, find a way, then count.">
+      <div class="body" id="software-as-journaling-body">
+        <p>I have always yearned for the technical skills to turn ideas into software that looked and functioned the way I imagined them. Prior to the proliferation of LLM-based software development ("vibe-coding"), the process was complex for someone approaching it for the first time. Now I can speak, type, or sketch the parameters of my ideas, realizing then refining them until they are something I feel happy with. For so many people the barrier to realizing their ideas in this field is nearly gone.</p>
+        <p>I think this process can pose a danger to creativity too, for those who treat it like a slot machine and get the dopamine hit of a finished idea without putting much thought into it. It takes a sense of personal ownership to avoid this pitfall.</p>
+        <p>Software and interactive games in particular have become, for me, a fun, multidisciplinary creative outlet that didn't feel quite doable before. I can commit a memory or a reflection through making something that other people can interact with.</p>
+        <p>One recent example is digitizing a card game that has been played in my family for nearly 60 years. It's a different way to memorialize it than a photo. I have a list of people who have played and many of them are family members who have passed. The game randomly chooses from those names as the bot players.</p>
+        <p>I think maybe it speaks to the loneliness and isolation that's so common. Because relationships are fractured and aging, it's difficult for us all to be together. It feels really emotional to be honest, thinking about how the ways of my ancestors are lost to time. Maybe because it's just one example of my far bigger unease about the future and what we are losing.</p>
+        <p>It feels urgent to do this as the world continues to change faster than ever.</p>
+      </div>
+      <button type="button" class="more" aria-expanded="false" aria-controls="software-as-journaling-body">read more</button>
+    </div>
+  </li>
+
+</ul>
+
 <h2 id="elsewhere">Elsewhere</h2>
 <ul>
   <li><a href="https://github.com/popsyne">github</a></li>
@@ -178,7 +212,7 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 
 <hr style="margin-top:28px">
 <footer class="mono">
-  <span>no tracking · no cookies</span><span>updated 2026-12-09</span>
+  <span>no tracking · no cookies</span><span>updated 2026-12-18</span>
 </footer>
 </main>
 
@@ -288,6 +322,29 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
     }
     function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
   }).catch(function () { document.getElementById('objects').hidden = true; list.hidden = true; });
+})();
+</script>
+<script>
+(function () {
+  // blog posts: a box that opens to full width and closes again
+  var posts = [].slice.call(document.querySelectorAll('.post'));
+  var pc = document.getElementById('postcount'); if (pc) pc.textContent = '(' + posts.length + ')';
+  function set(post, open) {
+    var b = post.querySelector('.more');
+    post.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'close' : 'read more';
+  }
+  posts.forEach(function (post) {
+    post.querySelector('.more').addEventListener('click', function () {
+      var open = !post.classList.contains('open'); set(post, open);
+      if (open) post.scrollIntoView({ block: 'nearest' });
+    });
+  });
+  function fromHash() {
+    var id = location.hash.slice(1), post = id && document.getElementById(id);
+    if (post && post.classList.contains('post')) set(post, true);
+  }
+  fromHash(); window.addEventListener('hashchange', fromHash);
 })();
 </script>
 </body>
