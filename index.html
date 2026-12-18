@@ -31,7 +31,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .jump button[aria-pressed="true"]{color:var(--ink);text-decoration:none;font-weight:bold}
 </style>
 <nav>
-  <a href="#top">home</a><span>***</span><a href="#objects">objects</a><span>|</span><a href="#projects">projects</a><span>|</span><a href="#blog">blog</a><span>|</span><a href="#about">about</a><span>|</span><a href="#elsewhere">elsewhere</a>
+  <a href="#top">home</a><span>***</span><a href="#objects">objects</a><span>|</span><a href="#projects">projects</a><span>|</span><a href="#audio">audio</a><span>|</span><a href="#blog">blog</a><span>|</span><a href="#about">about</a><span>|</span><a href="#elsewhere">elsewhere</a>
 </nav>
 <hr>
 <div class="crumb">
@@ -184,6 +184,32 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 </style>
 <style>
+.aopts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:26px 0 8px}
+.aopts h2{margin:0}
+.aopts label{display:flex;align-items:center;gap:4px;min-height:24px}
+.scroll{overflow-x:auto}
+.files{border-collapse:separate;border-spacing:2px;border:2px outset #e4e4e4;font-size:15px}
+.files th,.files td{border:1px inset #e4e4e4;padding:2px 8px;white-space:nowrap}
+.files th{font:bold 12px "Courier New",Courier,monospace}
+.files td.num{font:12px "Courier New",Courier,monospace;text-align:right}
+.files audio{display:block;height:30px;width:260px;max-width:60vw}
+</style>
+<div class="aopts">
+  <h2 id="audio">Audio <span id="audiocount"></span></h2>
+  <label class="mono"><input type="checkbox" id="a-next">Auto Play Next</label>
+  <label class="mono"><input type="checkbox" id="a-loop">Loop</label>
+  <label class="mono"><input type="checkbox" id="a-one" checked>One at a Time</label>
+</div>
+<div class="scroll">
+<table class="files" id="tracks">
+  <thead><tr><th><span style="position:absolute;left:-999em">Player</span></th><th>Name</th><th>Format</th><th>Duration</th><th>Size</th><th>Date</th></tr></thead>
+  <tbody>
+    <tr><td><audio controls preload="none" src="audio/spell-programs-self.mp3"></audio></td><td><a href="audio/spell-programs-self.mp3" download="spell programs self.mp3">spell programs self.mp3</a></td><td>MPEG Audio Layer 3</td><td class="num">44s</td><td class="num">524.1 KiB</td><td class="num">2026-12-18</td></tr>
+  </tbody>
+</table>
+</div>
+
+<style>
 .post .cap{padding:6px 9px 9px;gap:6px}
 .post .body p{margin:0 0 10px;font-size:16px;line-height:1.4;max-width:34rem}
 .post .body{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
@@ -192,16 +218,20 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 .post.open{grid-column:1/-1}
 .post.open .body{display:block;overflow:visible}
 .post .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.post .snd{display:none}
-.post.open .snd{display:inline-block}
-.post .more,.post .snd{font:12px "Courier New",Courier,monospace;background:var(--bg);color:var(--ink);border:2px outset #e4e4e4;padding:4px 10px;min-height:28px;cursor:pointer}
-.post .more:active,.post .snd:active,.post .snd[aria-pressed="true"]{border-style:inset}
-.post .more:focus-visible,.post .snd:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.post .player{display:none;flex-wrap:wrap;align-items:center;gap:6px 10px;border-top:1px solid var(--lo);box-shadow:0 1px 0 var(--hi) inset;padding-top:8px;max-width:34rem}
+.post.open .player{display:flex}
+.post .player[hidden]{display:none}
+.post .pos{flex:1 1 90px;min-width:60px;height:10px;accent-color:#000}
+.post .vol{width:80px;vertical-align:middle;accent-color:#000}
+.post .pp{min-width:58px}
+.post .more,.post .pp{font:12px "Courier New",Courier,monospace;background:var(--bg);color:var(--ink);border:2px outset #e4e4e4;padding:4px 10px;min-height:28px;cursor:pointer}
+.post .more:active,.post .pp:active{border-style:inset}
+.post .more:focus-visible,.post .pp:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 </style>
 <h2 id="blog">Blog <span id="postcount"></span></h2>
 <ul class="grid" id="posts">
 
-  <li class="tile post" id="software-as-journaling" data-loop="blog/software-as-journaling.mp3" data-loop-len="44.65116">
+  <li class="tile post" id="software-as-journaling" data-loop="audio/spell-programs-self.mp3" data-loop-len="44.65116">
     <div class="cap">
       <h3>Software as a means of journaling</h3>
       <p class="mono meta">2026-12-18</p>
@@ -217,7 +247,12 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
       </div>
       <div class="acts">
         <button type="button" class="more" aria-expanded="false" aria-controls="software-as-journaling-body">read more</button>
-        <button type="button" class="snd" aria-pressed="false">sound: off</button>
+      </div>
+      <div class="player mono">
+        <button type="button" class="pp" aria-label="Play sound loop">play</button>
+        <span class="tname">spell programs self.mp3</span>
+        <progress class="pos" max="1" value="0" aria-label="Position in loop"></progress>
+        <label>vol <input type="range" class="vol" min="0" max="1" step="0.05" value="0.7" aria-label="Volume"></label>
       </div>
     </div>
   </li>
@@ -347,15 +382,16 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 </script>
 <script>
 (function () {
-  // blog posts: a box that opens to full width and closes again, with an optional sound loop while open
+  // blog posts open to full width and can carry a sound loop; the Audio table uses the browser's own players
   var posts = [].slice.call(document.querySelectorAll('.post'));
   var pc = document.getElementById('postcount'); if (pc) pc.textContent = '(' + posts.length + ')';
-  var AC = window.AudioContext || window.webkitAudioContext, ctx = null, LEVEL = 0.7;
-  function wantSound() { try { return localStorage.getItem('sound') !== 'off'; } catch (e) { return true; } }
-  function remember(on) { try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch (e) {} }
+  var AC = window.AudioContext || window.webkitAudioContext, ctx = null;
+  function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function level(post) { var v = post.querySelector('.vol'); return v ? parseFloat(v.value) : 0.7; }
   function label(post) {
-    var b = post.querySelector('.snd'); if (!b) return;
-    b.setAttribute('aria-pressed', String(!!post._playing)); b.textContent = post._playing ? 'sound: on' : 'sound: off';
+    var b = post.querySelector('.pp'); if (!b) return;
+    b.textContent = post._playing ? 'pause' : 'play'; b.setAttribute('aria-label', (post._playing ? 'Pause' : 'Play') + ' sound loop');
   }
   function load(post) {
     if (!post._buf) post._buf = fetch(post.dataset.loop).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
@@ -363,10 +399,16 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
     });
     return post._buf;
   }
+  function tick(post) {
+    if (!post._src) return;
+    var bar = post.querySelector('.pos'); if (bar) bar.value = ((ctx.currentTime - post._t0) % post._len) / post._len;
+    requestAnimationFrame(function () { tick(post); });
+  }
   function play(post) {                      // call only from a click
     if (!AC || !post.dataset.loop) return;
     if (!ctx) ctx = new AC();
     if (ctx.state === 'suspended') ctx.resume();
+    tracks.forEach(function (a) { a.pause(); });
     post._playing = true; label(post);
     load(post).then(function (buf) {
       if (!post._playing || post._src) return;
@@ -378,10 +420,10 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
       if (len && len < buf.duration) {
         if (start + len > buf.duration) start = buf.duration - len;
         src.loopStart = start; src.loopEnd = start + len;
-      }
-      g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(LEVEL, ctx.currentTime + 2.5);
+      } else len = buf.duration;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(Math.max(0.0001, level(post)), ctx.currentTime + 2.5);
       src.connect(g); g.connect(ctx.destination); src.start(0, start);
-      post._src = src; post._gain = g;
+      post._src = src; post._gain = g; post._t0 = ctx.currentTime; post._len = len; tick(post);
     }).catch(function () { post._playing = false; label(post); });
   }
   function stop(post) {
@@ -395,20 +437,38 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
     var b = post.querySelector('.more');
     post.classList.toggle('open', open);
     b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'close' : 'read more';
-    if (!open) stop(post); else if (clicked && wantSound()) play(post);
+    if (!open) stop(post); else if (clicked && get('sound', 'on') !== 'off') play(post);
   }
+  // Audio table
+  var tracks = [].slice.call(document.querySelectorAll('#tracks audio'));
+  var ac = document.getElementById('audiocount'); if (ac) ac.textContent = '(' + tracks.length + ')';
+  var oNext = document.getElementById('a-next'), oLoop = document.getElementById('a-loop'), oOne = document.getElementById('a-one');
+  tracks.forEach(function (a, i) {
+    a.addEventListener('play', function () {
+      posts.forEach(function (p) { if (p._playing) stop(p); });
+      if (!oOne || oOne.checked) tracks.forEach(function (o) { if (o !== a) o.pause(); });
+    });
+    a.addEventListener('ended', function () {
+      if (oLoop && oLoop.checked) { a.currentTime = 0; a.play(); }
+      else if (oNext && oNext.checked && tracks[i + 1]) tracks[i + 1].play();
+    });
+  });
   posts.forEach(function (post) {
     post.querySelector('.more').addEventListener('click', function () {
       var open = !post.classList.contains('open'); set(post, open, true);
       if (open) post.scrollIntoView({ block: 'nearest' });
     });
-    var snd = post.querySelector('.snd');
-    if (snd) {
-      if (!AC || !post.dataset.loop) snd.hidden = true;
-      snd.addEventListener('click', function () {
-        if (post._playing) { stop(post); remember(false); } else { play(post); remember(true); }
-      });
-    }
+    var box = post.querySelector('.player'), pp = post.querySelector('.pp'), vol = post.querySelector('.vol');
+    if (!box) return;
+    if (!AC || !post.dataset.loop) { box.hidden = true; return; }
+    vol.value = get('vol', '0.7');
+    pp.addEventListener('click', function () {
+      if (post._playing) { stop(post); put('sound', 'off'); } else { play(post); put('sound', 'on'); }
+    });
+    vol.addEventListener('input', function () {
+      put('vol', vol.value);
+      if (post._gain) { var t = ctx.currentTime; post._gain.gain.cancelScheduledValues(t); post._gain.gain.setTargetAtTime(Math.max(0.0001, level(post)), t, 0.05); }
+    });
   });
   document.addEventListener('visibilitychange', function () {
     if (!ctx) return;
