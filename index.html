@@ -191,14 +191,17 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 .post.open .fig{max-width:34rem}
 .post.open{grid-column:1/-1}
 .post.open .body{display:block;overflow:visible}
-.post .more{align-self:flex-start;margin-top:auto;font:12px "Courier New",Courier,monospace;background:var(--bg);color:var(--ink);border:2px outset #e4e4e4;padding:4px 10px;min-height:28px;cursor:pointer}
-.post .more:active{border-style:inset}
-.post .more:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.post .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.post .snd{display:none}
+.post.open .snd{display:inline-block}
+.post .more,.post .snd{font:12px "Courier New",Courier,monospace;background:var(--bg);color:var(--ink);border:2px outset #e4e4e4;padding:4px 10px;min-height:28px;cursor:pointer}
+.post .more:active,.post .snd:active,.post .snd[aria-pressed="true"]{border-style:inset}
+.post .more:focus-visible,.post .snd:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 </style>
 <h2 id="blog">Blog <span id="postcount"></span></h2>
 <ul class="grid" id="posts">
 
-  <li class="tile post" id="software-as-journaling">
+  <li class="tile post" id="software-as-journaling" data-loop="blog/software-as-journaling.mp3" data-loop-len="44.65116">
     <div class="cap">
       <h3>Software as a means of journaling</h3>
       <p class="mono meta">2026-12-18</p>
@@ -212,7 +215,10 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
         <p>I think maybe it speaks to the loneliness and isolation that's so common. Because relationships are fractured and aging, it's difficult for us all to be together. It feels really emotional to be honest, thinking about how the ways of my ancestors are lost to time. Maybe because it's just one example of my far bigger unease about the future and what we are losing.</p>
         <p>It feels urgent to do this as the world continues to change faster than ever.</p>
       </div>
-      <button type="button" class="more" aria-expanded="false" aria-controls="software-as-journaling-body">read more</button>
+      <div class="acts">
+        <button type="button" class="more" aria-expanded="false" aria-controls="software-as-journaling-body">read more</button>
+        <button type="button" class="snd" aria-pressed="false">sound: off</button>
+      </div>
     </div>
   </li>
 
@@ -341,23 +347,76 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 </script>
 <script>
 (function () {
-  // blog posts: a box that opens to full width and closes again
+  // blog posts: a box that opens to full width and closes again, with an optional sound loop while open
   var posts = [].slice.call(document.querySelectorAll('.post'));
   var pc = document.getElementById('postcount'); if (pc) pc.textContent = '(' + posts.length + ')';
-  function set(post, open) {
+  var AC = window.AudioContext || window.webkitAudioContext, ctx = null, LEVEL = 0.7;
+  function wantSound() { try { return localStorage.getItem('sound') !== 'off'; } catch (e) { return true; } }
+  function remember(on) { try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch (e) {} }
+  function label(post) {
+    var b = post.querySelector('.snd'); if (!b) return;
+    b.setAttribute('aria-pressed', String(!!post._playing)); b.textContent = post._playing ? 'sound: on' : 'sound: off';
+  }
+  function load(post) {
+    if (!post._buf) post._buf = fetch(post.dataset.loop).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+      return new Promise(function (ok, no) { ctx.decodeAudioData(ab, ok, no); });
+    });
+    return post._buf;
+  }
+  function play(post) {                      // call only from a click
+    if (!AC || !post.dataset.loop) return;
+    if (!ctx) ctx = new AC();
+    if (ctx.state === 'suspended') ctx.resume();
+    post._playing = true; label(post);
+    load(post).then(function (buf) {
+      if (!post._playing || post._src) return;
+      // loop on the exact musical length, skipping the short silence an MP3 has at its start
+      var d = buf.getChannelData(0), s = 0, n = Math.min(d.length, buf.sampleRate);
+      while (s < n && Math.abs(d[s]) < 0.0015) s++;
+      var start = Math.max(0, s / buf.sampleRate - 0.002), len = parseFloat(post.dataset.loopLen) || 0;
+      var src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; src.loop = true;
+      if (len && len < buf.duration) {
+        if (start + len > buf.duration) start = buf.duration - len;
+        src.loopStart = start; src.loopEnd = start + len;
+      }
+      g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.linearRampToValueAtTime(LEVEL, ctx.currentTime + 2.5);
+      src.connect(g); g.connect(ctx.destination); src.start(0, start);
+      post._src = src; post._gain = g;
+    }).catch(function () { post._playing = false; label(post); });
+  }
+  function stop(post) {
+    post._playing = false; label(post);
+    var src = post._src, g = post._gain; post._src = post._gain = null;
+    if (!src) return;
+    var t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + 0.6);
+    src.stop(t + 0.65);
+  }
+  function set(post, open, clicked) {
     var b = post.querySelector('.more');
     post.classList.toggle('open', open);
     b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'close' : 'read more';
+    if (!open) stop(post); else if (clicked && wantSound()) play(post);
   }
   posts.forEach(function (post) {
     post.querySelector('.more').addEventListener('click', function () {
-      var open = !post.classList.contains('open'); set(post, open);
+      var open = !post.classList.contains('open'); set(post, open, true);
       if (open) post.scrollIntoView({ block: 'nearest' });
     });
+    var snd = post.querySelector('.snd');
+    if (snd) {
+      if (!AC || !post.dataset.loop) snd.hidden = true;
+      snd.addEventListener('click', function () {
+        if (post._playing) { stop(post); remember(false); } else { play(post); remember(true); }
+      });
+    }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend(); else if (posts.some(function (p) { return p._playing; })) ctx.resume();
   });
   function fromHash() {
     var id = location.hash.slice(1), post = id && document.getElementById(id);
-    if (post && post.classList.contains('post')) set(post, true);
+    if (post && post.classList.contains('post') && !post.classList.contains('open')) set(post, true, false);
   }
   fromHash(); window.addEventListener('hashchange', fromHash);
 })();
