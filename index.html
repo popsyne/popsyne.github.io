@@ -31,7 +31,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .jump button[aria-pressed="true"]{color:var(--ink);text-decoration:none;font-weight:bold}
 </style>
 <nav>
-  <a href="#top">home</a><span>***</span><a href="#objects">objects</a><span>|</span><a href="#projects">projects</a><span>|</span><a href="#audio">audio</a><span>|</span><a href="#blog">blog</a><span>|</span><a href="#about">about</a><span>|</span><a href="#elsewhere">elsewhere</a>
+  <a href="#top">home</a><span>***</span><a href="#objects">objects</a><span>|</span><a href="#projects">projects</a><span>|</span><a href="#animations">animations</a><span>|</span><a href="#audio">audio</a><span>|</span><a href="#blog">blog</a><span>|</span><a href="#about">about</a><span>|</span><a href="#elsewhere">elsewhere</a>
 </nav>
 <hr>
 <div class="crumb">
@@ -194,6 +194,75 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 .files td.num{font:12px "Courier New",Courier,monospace;text-align:right}
 .files audio{display:block;height:30px;width:260px;max-width:60vw}
 </style>
+<style>
+.thumb.wide{aspect-ratio:16/9}
+button.thumb{padding:0;font:inherit;color:inherit;cursor:pointer;width:calc(100% - 6px)}
+button.thumb:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.vid .go{position:absolute;left:6px;bottom:6px;z-index:3;background:var(--bg);color:#000;border:2px outset #e4e4e4;padding:2px 8px}
+.frame{position:relative;aspect-ratio:16/9;border:1px solid #000;margin:3px;background:#000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+</style>
+<h2 id="animations">Animations <span id="vidcount"></span></h2>
+<ul class="grid" id="vids">
+
+  <li class="tile">
+    <button type="button" class="thumb wide vid" data-id="GyFGquZ4mTQ" aria-label="Play orbit test">
+      <span class="art" style="background:radial-gradient(circle at 50% 50%,#2a2f3a,#0b0b10 70%)"></span>
+      <img src="https://i.ytimg.com/vi/GyFGquZ4mTQ/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <span class="noise" aria-hidden="true" style="animation-delay:0s,-0.7s"></span><span class="scan" aria-hidden="true"></span>
+      <span class="go mono" aria-hidden="true">play</span>
+    </button>
+    <div class="cap">
+      <h3>orbit test</h3>
+      <p class="mono meta">video · 0:29</p>
+      <p class="links mono"><a href="https://www.youtube.com/watch?v=GyFGquZ4mTQ">[youtube]</a></p>
+    </div>
+  </li>
+
+  <li class="tile">
+    <button type="button" class="thumb wide vid" data-id="77Tjs-MCmVk" aria-label="Play earthstation">
+      <span class="art" style="background:radial-gradient(circle at 50% 50%,#2a2f3a,#0b0b10 70%)"></span>
+      <img src="https://i.ytimg.com/vi/77Tjs-MCmVk/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <span class="noise" aria-hidden="true" style="animation-delay:0s,-3.0s"></span><span class="scan" aria-hidden="true"></span>
+      <span class="go mono" aria-hidden="true">play</span>
+    </button>
+    <div class="cap">
+      <h3>earthstation</h3>
+      <p class="mono meta">video · 0:46</p>
+      <p class="links mono"><a href="https://www.youtube.com/watch?v=77Tjs-MCmVk">[youtube]</a></p>
+    </div>
+  </li>
+
+  <li class="tile">
+    <button type="button" class="thumb wide vid" data-id="Uy5AyMQR01Y" aria-label="Play threshold">
+      <span class="art" style="background:radial-gradient(circle at 50% 50%,#2a2f3a,#0b0b10 70%)"></span>
+      <img src="https://i.ytimg.com/vi/Uy5AyMQR01Y/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <span class="noise" aria-hidden="true" style="animation-delay:0s,-5.3s"></span><span class="scan" aria-hidden="true"></span>
+      <span class="go mono" aria-hidden="true">play</span>
+    </button>
+    <div class="cap">
+      <h3>threshold</h3>
+      <p class="mono meta">video · 0:40</p>
+      <p class="links mono"><a href="https://www.youtube.com/watch?v=Uy5AyMQR01Y">[youtube]</a></p>
+    </div>
+  </li>
+
+  <li class="tile">
+    <button type="button" class="thumb wide vid" data-id="KHaJBx7KDwk" aria-label="Play floodphone_1">
+      <span class="art" style="background:radial-gradient(circle at 50% 50%,#2a2f3a,#0b0b10 70%)"></span>
+      <img src="https://i.ytimg.com/vi/KHaJBx7KDwk/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <span class="noise" aria-hidden="true" style="animation-delay:0s,-7.6s"></span><span class="scan" aria-hidden="true"></span>
+      <span class="go mono" aria-hidden="true">play</span>
+    </button>
+    <div class="cap">
+      <h3>floodphone_1</h3>
+      <p class="mono meta">video · 0:34</p>
+      <p class="links mono"><a href="https://www.youtube.com/watch?v=KHaJBx7KDwk">[youtube]</a></p>
+    </div>
+  </li>
+
+</ul>
+
 <div class="aopts">
   <h2 id="audio">Audio <span id="audiocount"></span></h2>
   <label class="mono"><input type="checkbox" id="a-next">Auto Play Next</label>
@@ -268,7 +337,7 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 
 <hr style="margin-top:28px">
 <footer class="mono">
-  <span>no tracking · no cookies</span><span>updated 2026-12-18</span>
+  <span>no tracking · no cookies (videos load from YouTube)</span><span>updated 2026-12-22</span>
 </footer>
 </main>
 
@@ -479,6 +548,26 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
     if (post && post.classList.contains('post') && !post.classList.contains('open')) set(post, true, false);
   }
   fromHash(); window.addEventListener('hashchange', fromHash);
+})();
+</script>
+<script>
+(function () {
+  // animations: the YouTube player is only loaded when a tile is clicked
+  var vids = [].slice.call(document.querySelectorAll('.vid'));
+  var vc = document.getElementById('vidcount'); if (vc) vc.textContent = '(' + vids.length + ')';
+  vids.forEach(function (b) {
+    b.addEventListener('click', function () {
+      [].forEach.call(document.querySelectorAll('audio'), function (a) { a.pause(); });
+      [].forEach.call(document.querySelectorAll('.post .pp'), function (p) { if (p.textContent === 'pause') p.click(); });
+      [].forEach.call(document.querySelectorAll('.frame'), function (f) { if (f._btn) { f.parentNode.replaceChild(f._btn, f); } });
+      var f = document.createElement('div'), i = document.createElement('iframe');
+      f.className = 'frame'; f._btn = b;
+      i.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.id + '?autoplay=1&rel=0';
+      i.title = b.getAttribute('aria-label').replace('Play ', '');
+      i.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; i.allowFullscreen = true; i.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.appendChild(i); b.parentNode.replaceChild(f, b);
+    });
+  });
 })();
 </script>
 </body>
