@@ -199,8 +199,18 @@ footer{display:flex;flex-wrap:wrap;gap:4px 16px}
 button.thumb{padding:0;font:inherit;color:inherit;cursor:pointer;width:calc(100% - 6px)}
 button.thumb:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 .vid .go{position:absolute;left:6px;bottom:6px;z-index:3;background:var(--bg);color:#000;border:2px outset #e4e4e4;padding:2px 8px}
-.frame{position:relative;aspect-ratio:16/9;border:1px solid #000;margin:3px;background:#000}
-.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.frame{display:flex;flex-direction:column;border:1px solid #000;margin:3px;background:#000}
+.frame .scr{position:relative;aspect-ratio:16/9}
+.frame .scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.frame .vbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:4px;background:var(--bg);font:12px "Courier New",Courier,monospace}
+.frame .vbar button{font:inherit;background:var(--bg);color:var(--ink);border:2px outset #e4e4e4;padding:2px 7px;min-height:26px;cursor:pointer}
+.frame .vbar button:active{border-style:inset}
+.frame .vbar button:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.frame .seek{flex:1 1 40px;min-width:36px;accent-color:#000}
+.frame:fullscreen{margin:0;border:0;width:100vw;height:100vh}
+.frame:fullscreen .scr{flex:1;aspect-ratio:auto}
+.frame:-webkit-full-screen{margin:0;border:0;width:100vw;height:100vh}
+.frame:-webkit-full-screen .scr{flex:1;aspect-ratio:auto}
 </style>
 <h2 id="animations">Animations <span id="vidcount"></span></h2>
 <ul class="grid" id="vids">
@@ -552,22 +562,72 @@ button.thumb:focus-visible{outline:2px solid var(--link);outline-offset:1px}
 </script>
 <script>
 (function () {
-  // animations: the YouTube player is only loaded when a tile is clicked
+  // animations: YouTube's player is loaded only when a tile is clicked, and is driven by the site's own controls
   var vids = [].slice.call(document.querySelectorAll('.vid'));
   var vc = document.getElementById('vidcount'); if (vc) vc.textContent = '(' + vids.length + ')';
-  vids.forEach(function (b) {
-    b.addEventListener('click', function () {
-      [].forEach.call(document.querySelectorAll('audio'), function (a) { a.pause(); });
-      [].forEach.call(document.querySelectorAll('.post .pp'), function (p) { if (p.textContent === 'pause') p.click(); });
-      [].forEach.call(document.querySelectorAll('.frame'), function (f) { if (f._btn) { f.parentNode.replaceChild(f._btn, f); } });
-      var f = document.createElement('div'), i = document.createElement('iframe');
-      f.className = 'frame'; f._btn = b;
-      i.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.id + '?autoplay=1&rel=0';
-      i.title = b.getAttribute('aria-label').replace('Play ', '');
-      i.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; i.allowFullscreen = true; i.referrerPolicy = 'strict-origin-when-cross-origin';
-      f.appendChild(i); b.parentNode.replaceChild(f, b);
+  var apiP = null, cur = null;
+  function api() {
+    if (!apiP) apiP = new Promise(function (ok) {
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { if (prev) prev(); ok(window.YT); };
+      var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
     });
-  });
+    return apiP;
+  }
+  function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function close() {
+    if (!cur) return;
+    clearInterval(cur.timer);
+    if (fsEl() === cur.frame) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    try { if (cur.player && cur.player.destroy) cur.player.destroy(); } catch (e) {}
+    if (cur.frame.parentNode) cur.frame.parentNode.replaceChild(cur.btn, cur.frame);
+    cur = null;
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function open(b) {
+    close();
+    [].forEach.call(document.querySelectorAll('audio'), function (a) { a.pause(); });
+    [].forEach.call(document.querySelectorAll('.post .pp'), function (p) { if (p.textContent === 'pause') p.click(); });
+    var name = b.getAttribute('aria-label').replace('Play ', '');
+    var frame = el('div', 'frame'), scr = el('div', 'scr'), hold = el('div'), bar = el('div', 'vbar');
+    var pp = el('button', '', 'pause'), seek = el('input', 'seek'), time = el('span', '', '0:00'), fs = el('button', '', 'full screen'), x = el('button', '', 'close');
+    pp.type = fs.type = x.type = 'button'; pp.setAttribute('aria-label', 'Pause ' + name); x.setAttribute('aria-label', 'Close ' + name);
+    seek.type = 'range'; seek.min = 0; seek.max = 1; seek.step = 0.1; seek.value = 0; seek.setAttribute('aria-label', 'Position in ' + name);
+    scr.appendChild(hold); bar.appendChild(pp); bar.appendChild(seek); bar.appendChild(time); bar.appendChild(fs); bar.appendChild(x);
+    frame.appendChild(scr); frame.appendChild(bar); b.parentNode.replaceChild(frame, b);
+    var me = cur = { btn: b, frame: frame, player: null, timer: 0 }, drag = false;
+    if (!(frame.requestFullscreen || frame.webkitRequestFullscreen)) fs.hidden = true;
+    function playing() { return me.player && me.player.getPlayerState && me.player.getPlayerState() === 1; }
+    function label() { var on = playing(); pp.textContent = on ? 'pause' : 'play'; pp.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + name); }
+    pp.addEventListener('click', function () { if (!me.player || !me.player.playVideo) return; if (playing()) me.player.pauseVideo(); else me.player.playVideo(); });
+    seek.addEventListener('input', function () { drag = true; time.textContent = fmt(seek.value); });
+    seek.addEventListener('change', function () { drag = false; if (me.player && me.player.seekTo) me.player.seekTo(parseFloat(seek.value), true); });
+    fs.addEventListener('click', function () {
+      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (frame.requestFullscreen || frame.webkitRequestFullscreen).call(frame);
+    });
+    x.addEventListener('click', close);
+    api().then(function (YT) {
+      if (cur !== me) return;
+      me.player = new YT.Player(hold, {
+        host: 'https://www.youtube-nocookie.com', videoId: b.dataset.id, width: '100%', height: '100%',
+        playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3 },
+        events: {
+          onReady: function (e) { e.target.playVideo(); label(); },
+          onStateChange: label
+        }
+      });
+      me.timer = setInterval(function () {
+        var p = me.player; if (!p || !p.getDuration) return;
+        var d = p.getDuration(); if (d) seek.max = d;
+        if (!drag) { var t = p.getCurrentTime(); seek.value = t; time.textContent = fmt(t); }
+      }, 250);
+    });
+  }
+  vids.forEach(function (b) { b.addEventListener('click', function () { open(b); }); });
+  function fsLabel() { if (cur) cur.frame.querySelector('.vbar button:nth-of-type(2)').textContent = fsEl() ? 'exit full screen' : 'full screen'; }
+  document.addEventListener('fullscreenchange', fsLabel); document.addEventListener('webkitfullscreenchange', fsLabel);
 })();
 </script>
 </body>
